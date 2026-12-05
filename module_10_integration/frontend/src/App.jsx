@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import Copilot from "./Copilot";
 import "./copilot.css";
 
-const API =
-  import.meta.env.VITE_COPILOT_API ||
-  "http://localhost:8001";
+const API = "https://ambiguity-aware-copilot-backend.onrender.com";
 
 const STORAGE_KEY = "in_car_copilot_vehicle_profile";
 
