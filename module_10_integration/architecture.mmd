@@ -1,0 +1,65 @@
+flowchart LR
+    U[Driver / User]
+
+    subgraph FE["React Frontend"]
+        APP[App.jsx<br/>Vehicle setup and local storage]
+        COP[Copilot.jsx<br/>Chat, map, controls, and dashboard]
+        MAP[Leaflet Map<br/>Vehicle, route, POIs, and charging stations]
+        APP -->|Vehicle profile| COP
+        COP --> MAP
+    end
+
+    subgraph API["FastAPI Backend"]
+        REST[REST API<br/>/vehicle-config, /chat, /state,<br/>/drive, /event, /reset, /world]
+        SESSION[In-memory Session<br/>Current CopilotAgent]
+        REST --> SESSION
+    end
+
+    subgraph AGENT["Copilot Agent - Module 10"]
+        HANDLE[Handle Utterance]
+        PARSE[Parse Intent]
+        BELIEF[Build Beliefs]
+        DECIDE[Ambiguity Decision]
+        PLAN[Plan and Execute]
+        SAFETY[Safety Gate]
+        RESPONSE[Verified Response]
+        HANDLE --> PARSE --> BELIEF --> DECIDE
+        DECIDE -->|Clarify / Confirm| RESPONSE
+        DECIDE -->|Proceed| PLAN --> SAFETY --> RESPONSE
+    end
+
+    subgraph CORE["Core Modules"]
+        M1[Module 1<br/>Car Simulator and Environment]
+        M2[Module 2<br/>NLU and Grounded Response]
+        M3[Module 3<br/>Uncertainty and World Beliefs]
+        M4[Module 4<br/>EVPI Clarification]
+        M5[Module 5<br/>Route Search]
+        M6[Module 6<br/>Constraint Solver]
+        M7[Module 7<br/>Planning and Execution]
+        M8[Module 8<br/>RL Policy]
+        M9[Module 9<br/>Safety Policy and Verification]
+    end
+
+    OSM[OpenStreetMap Tiles]
+
+    U -->|Vehicle details| APP
+    U -->|Commands and answers| COP
+    APP -->|POST /vehicle-config| REST
+    COP -->|GET /world, /state<br/>POST /chat, /drive, /event, /reset| REST
+    SESSION --> HANDLE
+
+    PARSE --> M2
+    BELIEF --> M3
+    DECIDE --> M4
+    DECIDE --> M8
+    PLAN --> M5
+    PLAN --> M6
+    PLAN --> M7
+    SAFETY --> M9
+    M1 --> M3
+    M7 --> M1
+    M9 --> M1
+
+    REST -->|State, turn, route, beliefs,<br/>and execution results| COP
+    COP -->|Rendered UI and map| U
+    MAP --> OSM
